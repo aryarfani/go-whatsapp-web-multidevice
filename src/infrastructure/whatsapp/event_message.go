@@ -146,6 +146,15 @@ func buildEventPayload(ctx context.Context, client *whatsmeow.Client, evt *event
 					payload["body"] = editedText.GetText()
 				} else if editedConv := editedMessage.GetConversation(); editedConv != "" {
 					payload["body"] = editedConv
+				} else {
+					// Captioned media; documents arrive inside DocumentWithCaptionMessage.
+					media := utils.UnwrapMessage(editedMessage)
+					if inner := media.GetDocumentWithCaptionMessage().GetMessage(); inner != nil {
+						media = inner
+					}
+					if caption := utils.ExtractMediaCaption(media); caption != "" {
+						payload["body"] = caption
+					}
 				}
 			}
 			return EventTypeMessageEdited, payload, nil
